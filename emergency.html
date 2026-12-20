@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Management - Radha Care Hospital{% endblock %}
+
+{% block heading %}Emergency Management{% endblock %}
+
+{% block content %}
+
+<style>
+    .emergency-form {
+        background: #ffffff;
+        padding: 20px;
+        border: 1px solid #dce3ed;
+        border-radius: 12px;
+        margin-bottom: 22px;
+    }
+
+    .emergency-form h2,
+    .records-section h2 {
+        margin-top: 0;
+        margin-bottom: 18px;
+        font-size: 20px;
+        color: #17365d;
+    }
+
+    .emergency-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+    }
+
+    .emergency-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .emergency-field label {
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .emergency-field input,
+    .emergency-field select,
+    .emergency-field textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        box-sizing: border-box;
+        font: inherit;
+    }
+
+    .emergency-field textarea {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .emergency-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .emergency-actions form {
+        display: inline;
+        margin: 0;
+    }
+
+    .emergency-btn {
+        display: inline-block;
+        border: none;
+        border-radius: 7px;
+        padding: 9px 13px;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        color: white;
+        background: #2563eb;
+    }
+
+    .emergency-btn.edit {
+        background: #2563eb;
+    }
+
+    .emergency-btn.delete {
+        background: #dc2626;
+    }
+
+    .emergency-btn.reset {
+        background: #475569;
+    }
+
+    .emergency-search {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    .emergency-search input {
+        flex: 1;
+        min-width: 180px;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+    }
+
+    .emergency-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .emergency-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        background: #ffffff;
+    }
+
+    .emergency-table th,
+    .emergency-table td {
+        padding: 11px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 13px;
+        vertical-align: top;
+    }
+
+    .emergency-table th {
+        background: #f1f5f9;
+        white-space: nowrap;
+    }
+
+    .emergency-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #e2e8f0;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .priority-critical {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .priority-high {
+        background: #ffedd5;
+        color: #9a3412;
+    }
+
+    .priority-medium,
+    .priority-normal {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .priority-low {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-open,
+    .status-active {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-closed,
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-in-progress,
+    .status-under-treatment {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .empty-message {
+        padding: 25px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .emergency-form {
+            padding: 14px;
+        }
+    }
+</style>
+
+
+<!-- ADD EMERGENCY FORM -->
+
+<div class="emergency-form">
+
+    <h2>🚑 Add Emergency Case</h2>
+
+    <form method="POST" action="{{ url_for('emergency') }}">
+
+        <div class="emergency-grid">
+
+            <div class="emergency-field">
+                <label for="patient">Patient Name *</label>
+
+                <input
+                    type="text"
+                    id="patient"
+                    name="patient"
+                    placeholder="Enter patient name"
+                    required
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="phone">Phone Number</label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter phone number"
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="age">Patient Age</label>
+
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="0"
+                    max="125"
+                    placeholder="Enter age"
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="gender">Gender</label>
+
+                <select id="gender" name="gender">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="emergency_type">Emergency Type / Condition *</label>
+
+                <input
+                    type="text"
+                    id="emergency_type"
+                    name="emergency_type"
+                    placeholder="e.g. Accident, Fever, Injury"
+                    required
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="doctor">Assigned Doctor *</label>
+
+                <select id="doctor" name="doctor" required>
+
+                    <option value="">Select Doctor</option>
+
+                    {% for doctor in doctors %}
+                        <option value="{{ doctor['name'] }}">
+                            {{ doctor['name'] }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="emergency_date">Emergency Date *</label>
+
+                <input
+                    type="date"
+                    id="emergency_date"
+                    name="emergency_date"
+                    required
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="emergency_time">Emergency Time</label>
+
+                <input
+                    type="time"
+                    id="emergency_time"
+                    name="emergency_time"
+                >
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="priority">Priority</label>
+
+                <select id="priority" name="priority">
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                    <option value="Normal">Normal</option>
+                </select>
+            </div>
+
+
+            <div class="emergency-field">
+                <label for="status">Status</label>
+
+                <select id="status" name="status">
+                    <option value="Open" selected>Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Closed">Closed</option>
+                    <option value="Active">Active</option>
+                    <option value="Under Treatment">Under Treatment</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+
+        </div>
+
+
+        <div class="emergency-field">
+            <label for="description">Description / Notes</label>
+
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Enter emergency details, symptoms or treatment notes"
+            ></textarea>
+        </div>
+
+
+        <div class="emergency-actions">
+
+            <button type="submit" class="emergency-btn">
+                + Add Emergency
+            </button>
+
+            <button type="reset" class="emergency-btn reset">
+                Reset
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+
+<!-- EMERGENCY RECORDS -->
+
+<div class="panel records-section">
+
+    <h2>📋 Emergency Records</h2>
+
+
+    <!-- SEARCH -->
+
+    <form
+        method="GET"
+        action="{{ url_for('emergency') }}"
+        class="emergency-search"
+    >
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search or '' }}"
+            placeholder="Search by patient, condition, doctor or phone..."
+        >
+
+        <button type="submit" class="emergency-btn">
+            Search
+        </button>
+
+        <a
+            href="{{ url_for('emergency') }}"
+            class="emergency-btn reset"
+        >
+            Clear
+        </a>
+
+    </form>
+
+
+
+    <!-- RECORDS TABLE -->
+
+    <div class="emergency-table-wrap">
+
+        <table class="emergency-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Condition</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for e in emergencies %}
+
+                <tr>
+
+                    <td>{{ e.id }}</td>
+
+                    <td>
+                        <strong>{{ e.patient or '—' }}</strong>
+                    </td>
+
+                    <td>{{ e.phone or '—' }}</td>
+
+                    <td>{{ e.age if e.age is not none else '—' }}</td>
+
+                    <td>{{ e.gender or '—' }}</td>
+
+                    <td>
+                        {{ e.emergency_type or e.condition or '—' }}
+                    </td>
+
+                    <td>{{ e.doctor or '—' }}</td>
+
+                    <td>{{ e.emergency_date or e.date or '—' }}</td>
+
+                    <td>{{ e.emergency_time or '—' }}</td>
+
+                    <td>
+                        {% set p = (e.priority or 'Medium')|lower|replace(' ', '-') %}
+
+                        <span class="emergency-badge priority-{{ p }}">
+                            {{ e.priority or 'Medium' }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% set s = (e.status or 'Open')|lower|replace(' ', '-') %}
+
+                        <span class="emergency-badge status-{{ s }}">
+                            {{ e.status or 'Open' }}
+                        </span>
+                    </td>
+
+
+                    <td>
+
+                        <div class="emergency-actions">
+
+                            <!-- EDIT BUTTON -->
+
+                            <a
+                                href="{{ url_for('edit_emergency', emergency_id=e.id) }}"
+                                class="emergency-btn edit"
+                            >
+                                Edit
+                            </a>
+
+
+                            <!-- DELETE BUTTON -->
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete_emergency', emergency_id=e.id) }}"
+                                onsubmit="return confirm('Are you sure you want to delete this emergency record? This action cannot be undone.');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="emergency-btn delete"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+
+                {% else %}
+
+                <tr>
+                    <td colspan="12" class="empty-message">
+                        No emergency records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

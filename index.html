@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Radha Care Hospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #0f4c75, #083b5c);
+            color: white;
+            padding: 20px 15px;
+            overflow-y: auto;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.08);
+        }
+
+        .hospital-logo {
+            text-align: center;
+            padding: 10px 5px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            margin-bottom: 20px;
+        }
+
+        .hospital-logo .logo-icon {
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        .hospital-logo h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .hospital-logo p {
+            font-size: 12px;
+            color: #d6edf8;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #9fd3ea;
+            margin: 18px 10px 8px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #eaf6fb;
+            padding: 12px 13px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateX(3px);
+        }
+
+        .sidebar a.active {
+            background: white;
+            color: #0f4c75;
+            font-weight: bold;
+        }
+
+        .sidebar-icon {
+            width: 25px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        /* ================= TOP BAR ================= */
+
+        .topbar {
+            background: white;
+            border-radius: 14px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .topbar-left h1 {
+            font-size: 24px;
+            color: #123b55;
+            margin-bottom: 5px;
+        }
+
+        .topbar-left p {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .user-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #e3f4fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+        }
+
+        .user-info strong {
+            display: block;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .user-info span {
+            font-size: 12px;
+            color: #0f7aa5;
+            text-transform: capitalize;
+        }
+
+        /* ================= WELCOME ================= */
+
+        .welcome {
+            background: linear-gradient(135deg, #0f4c75, #168aad);
+            color: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome::after {
+            content: "🏥";
+            position: absolute;
+            right: 35px;
+            top: 15px;
+            font-size: 100px;
+            opacity: 0.12;
+        }
+
+        .welcome h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #dff6ff;
+            font-size: 14px;
+        }
+
+        /* ================= STAT CARDS ================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            background: #eaf6fb;
+        }
+
+        .stat-content h3 {
+            font-size: 26px;
+            color: #123b55;
+            margin-bottom: 3px;
+        }
+
+        .stat-content p {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        /* ================= SECTION ================= */
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 28px 0 15px;
+        }
+
+        .section-title h2 {
+            font-size: 19px;
+            color: #123b55;
+        }
+
+        .section-title span {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        /* ================= QUICK ACTIONS ================= */
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: #1f2937;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            border: 1px solid #edf2f7;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            border-color: #9ed9ec;
+        }
+
+        .action-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .action-card h3 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            color: #718096;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* ================= DATABASE BACKUP ================= */
+
+        .backup-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            color: #1f2937;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            border: 1px solid #edf2f7;
+        }
+
+        .backup-card .action-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .backup-card h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .backup-card p {
+            color: #718096;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .backup-button {
+            border: none;
+            border-radius: 7px;
+            background: #0f7aa5;
+            color: white;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .backup-button:hover {
+            background: #0b5f82;
+        }
+
+        /* ================= INFORMATION ================= */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .info-card .info-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .info-card h3 {
+            font-size: 16px;
+            color: #123b55;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .info-card a {
+            text-decoration: none;
+            color: #0f7aa5;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            margin-top: 35px;
+            padding: 20px;
+            text-align: center;
+            color: #718096;
+            font-size: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .stats,
+            .quick-actions,
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="hospital-logo">
+            <div class="logo-icon">🏥</div>
+            <h2>Radha Care</h2>
+            <p>Hospital Management System</p>
+        </div>
+
+        <div class="menu-title">Main Menu</div>
+
+        <a href="/" class="active">
+            <span class="sidebar-icon">🏠</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/patients">
+            <span class="sidebar-icon">👥</span>
+            <span>Patients</span>
+        </a>
+
+        {% if session.get('role') == 'admin' %}
+        <a href="/doctors">
+            <span class="sidebar-icon">👨‍⚕️</span>
+            <span>Doctors</span>
+        </a>
+        {% endif %}
+
+        <a href="/departments">
+            <span class="sidebar-icon">🏥</span>
+            <span>Departments</span>
+        </a>
+
+        <a href="/appointments">
+            <span class="sidebar-icon">📅</span>
+            <span>Appointments</span>
+        </a>
+
+        <a href="/emergency">
+            <span class="sidebar-icon">🚑</span>
+            <span>Emergency</span>
+        </a>
+
+        <a href="/billing">
+            <span class="sidebar-icon">💰</span>
+            <span>Billing</span>
+        </a>
+
+        <a href="/reports">
+            <span class="sidebar-icon">📊</span>
+            <span>Reports</span>
+        </a>
+
+        <div class="menu-title">Account</div>
+
+        <a href="/logout">
+            <span class="sidebar-icon">🚪</span>
+            <span>Logout</span>
+        </a>
+
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+            <div class="topbar-left">
+                <h1>Hospital Dashboard</h1>
+                <p>Welcome to Radha Care Hospital Management System</p>
+            </div>
+
+            <div class="user-box">
+                <div class="user-avatar">👤</div>
+
+                <div class="user-info">
+                    <strong>
+                        {{ session.get('full_name', session.get('username', 'User')) }}
+                    </strong>
+
+                    <span>
+                        {{ session.get('role', 'user') }}
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- WELCOME -->
+
+        <section class="welcome">
+            <h2>
+                Welcome, {{ session.get('full_name', session.get('username', 'User')) }} 👋
+            </h2>
+
+            <p>
+                Manage patients, doctors, appointments, billing and hospital
+                operations from one place.
+            </p>
+        </section>
+
+        <!-- ================= STATISTICS ================= -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3>{{ patient_count|default(0) }}</h3>
+                    <p>Total Patients</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👨‍⚕️</div>
+                <div class="stat-content">
+                    <h3>{{ doctor_count|default(0) }}</h3>
+                    <p>Total Doctors</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-content">
+                    <h3>{{ appointment_count|default(0) }}</h3>
+                    <p>Total Appointments</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <h3>{{ bill_count|default(0) }}</h3>
+                    <p>Total Bills</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= QUICK ACTIONS ================= -->
+
+        <div class="section-title">
+            <h2>Quick Actions</h2>
+            <span>Frequently used modules</span>
+        </div>
+
+        <div class="quick-actions">
+
+            <a href="/patients" class="action-card">
+                <div class="action-icon">👥</div>
+                <h3>Manage Patients</h3>
+                <p>Add, edit and manage patient records.</p>
+            </a>
+
+            {% if session.get('role') == 'admin' %}
+            <a href="/doctors" class="action-card">
+                <div class="action-icon">👨‍⚕️</div>
+                <h3>Manage Doctors</h3>
+                <p>Manage doctors, specialization and availability.</p>
+            </a>
+            {% endif %}
+
+            <a href="/appointments" class="action-card">
+                <div class="action-icon">📅</div>
+                <h3>Appointments</h3>
+                <p>Book and manage patient appointments.</p>
+            </a>
+
+            <a href="/billing" class="action-card">
+                <div class="action-icon">💰</div>
+                <h3>Billing</h3>
+                <p>Manage hospital bills and payment records.</p>
+            </a>
+
+            <!-- DATABASE BACKUP: ADMIN ONLY -->
+
+            {% if session.get('role') == 'admin' %}
+            <div class="backup-card">
+
+                <div class="action-icon">📦</div>
+
+                <h3>Database Backup</h3>
+
+                <p>
+                    Create a safe copy of the hospital database.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('backup_database') }}"
+                      onsubmit="return confirm('Create database backup now?');">
+
+                    <button type="submit" class="backup-button">
+                        Backup Database
+                    </button>
+
+                </form>
+
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- ================= HOSPITAL SERVICES ================= -->
+
+        <div class="section-title">
+            <h2>Hospital Services</h2>
+            <span>Explore hospital modules</span>
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <div class="info-icon">🏥</div>
+                <h3>Departments</h3>
+
+                <p>
+                    View and manage hospital departments and their information.
+                </p>
+
+                <a href="/departments">Open Departments →</a>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">🚑</div>
+                <h3>Emergency Management</h3>
+
+                <p>
+                    Manage emergency cases and maintain important emergency
+                    patient records.
+                </p>
+
+                <a href="/emergency">Open Emergency →</a>
+            </div>
+
+            <div class="info-card">
+                <div class="info-icon">📊</div>
+                <h3>Reports & Statistics</h3>
+
+                <p>
+                    View hospital statistics and generated reports for
+                    management.
+                </p>
+
+                <a href="/reports">View Reports →</a>
+            </div>
+
+        </div>
+
+        <!-- ================= FOOTER ================= -->
+
+        <footer>
+            © 2026 Radha Care Hospital |
+            Hospital Management System |
+            MCA Major Project
+        </footer>
+
+    </main>
+
+</body>
+</html>

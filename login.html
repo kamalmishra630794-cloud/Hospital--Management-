@@ -1,0 +1,162 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Radha Care Hospital</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+<main class="login-shell">
+
+    <!-- LEFT SIDE: Doctor and Child Photo -->
+    <section class="login-welcome">
+
+        <img
+            class="welcome-photo"
+            src="{{ url_for('static', filename='images/doctor-child.jpg') }}"
+            alt="Doctor caring for a child"
+        >
+
+        <div class="welcome-shade"></div>
+
+        <div class="welcome-content">
+
+            <div class="welcome-brand">
+                <span class="welcome-logo">RC</span>
+                <span>Radha Care <strong>Hospital</strong></span>
+            </div>
+
+            <div class="welcome-message">
+
+                <p class="welcome-eyebrow">
+                    CARE • COMPASSION • HEALING
+                </p>
+
+                <h1>
+                    Every child deserves<br>
+                    <span>a healthier tomorrow.</span>
+                </h1>
+
+                <p class="welcome-copy">
+                    Caring for every patient with kindness,
+                    expertise, and a human touch.
+                </p>
+
+            </div>
+
+            <div class="welcome-bottom">
+                <span class="welcome-dot"></span>
+                <span>Here for you. Every step of the way.</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- RIGHT SIDE: Login Form -->
+    <section class="login-panel">
+
+        <div class="login-card">
+
+            <div class="login-header">
+
+                <div class="hospital-logo">RC</div>
+
+                <h2>Welcome back</h2>
+
+                <p>Sign in to your hospital workspace</p>
+
+            </div>
+
+            <!-- Flask Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if error %}
+                <div class="alert alert-danger">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form
+                action="{{ url_for('login') }}"
+                method="POST"
+                class="login-form"
+            >
+
+                <div class="form-group">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary login-button"
+                >
+                    Sign in <span aria-hidden="true">→</span>
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+
+                <p>
+                    <span class="secure-mark">●</span>
+                    Secure access for authorized hospital staff only
+                </p>
+
+                <p>&copy; 2026 Radha Care Hospital</p>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
+```

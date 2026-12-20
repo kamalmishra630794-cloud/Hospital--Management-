@@ -1,0 +1,216 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Appointment | Radha Care Hospital{% endblock %}
+{% block page_heading %}Edit Appointment{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Edit Appointment Details</h2>
+        <p>Update the appointment information carefully.</p>
+    </div>
+
+    <a href="{{ url_for('appointments') }}" class="btn btn-secondary">
+        &larr; Back to Appointments
+    </a>
+</div>
+
+<div class="section-card">
+
+    <div class="section-header">
+        <h3>Appointment Information</h3>
+        <p>Fields marked with * are required.</p>
+    </div>
+
+    <form
+        action="{{ url_for('edit_appointment', appointment_id=appointment['id']) }}"
+        method="POST"
+        class="form-grid"
+    >
+
+        <!-- Patient -->
+        <div class="form-group">
+            <label for="patient">Patient *</label>
+
+            <select id="patient" name="patient" required>
+                <option value="">Select patient</option>
+
+                {% set current_patient = appointment['patient']|default('', true)|trim %}
+                {% set patient_found = namespace(value=false) %}
+
+                {% for patient in patients %}
+                    {% set patient_name = patient['name']|default('', true)|trim %}
+
+                    {% if patient_name|lower == current_patient|lower %}
+                        {% set patient_found.value = true %}
+                    {% endif %}
+
+                    <option
+                        value="{{ patient_name }}"
+                        {% if patient_name|lower == current_patient|lower %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ patient_name }}
+                    </option>
+                {% endfor %}
+
+                {% if current_patient and not patient_found.value %}
+                    <option value="{{ current_patient }}" selected>
+                        {{ current_patient }}
+                    </option>
+                {% endif %}
+            </select>
+        </div>
+
+        <!-- Doctor -->
+        <div class="form-group">
+            <label for="doctor">Doctor *</label>
+
+            <select id="doctor" name="doctor" required>
+                <option value="">Select doctor</option>
+
+                {% set current_doctor = appointment['doctor']|default('', true)|trim %}
+
+                {% for doctor in doctors %}
+                    {% set doctor_name = doctor['name']|default('', true)|trim %}
+                    {% set doctor_status = doctor['status']|default('Active', true) or 'Active' %}
+
+                    {% if doctor_status|lower == 'active' or doctor_name|lower == current_doctor|lower %}
+                        <option
+                            value="{{ doctor_name }}"
+                            {% if doctor_name|lower == current_doctor|lower %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ doctor_name }}
+                            {% if doctor['specialization'] is defined and doctor['specialization'] %}
+                                — {{ doctor['specialization'] }}
+                            {% endif %}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+
+                {% if current_doctor and current_doctor not in (doctors|map(attribute='name')|list) %}
+                    <option value="{{ current_doctor }}" selected>
+                        {{ current_doctor }}
+                    </option>
+                {% endif %}
+            </select>
+        </div>
+
+        <!-- Appointment Date -->
+        <div class="form-group">
+            <label for="date">Appointment Date *</label>
+
+            <input
+                type="date"
+                id="date"
+                name="date"
+                value="{{ appointment['date']|default('', true) }}"
+                required
+            >
+        </div>
+
+        <!-- Appointment Time -->
+        <div class="form-group">
+            <label for="time">Appointment Time *</label>
+
+            <input
+                type="time"
+                id="time"
+                name="time"
+                value="{{ appointment['time']|default('', true) }}"
+                required
+            >
+        </div>
+
+        <!-- Appointment Type -->
+        <div class="form-group">
+            <label for="type">Appointment Type *</label>
+
+            {% set current_type = appointment['type']|default('', true)|trim %}
+
+            {% set appointment_types = [
+                'General Consultation',
+                'Follow-up',
+                'Emergency',
+                'Specialist Consultation',
+                'Routine Checkup'
+            ] %}
+
+            <select id="type" name="type" required>
+                <option value="">Select appointment type</option>
+
+                {% for appointment_type in appointment_types %}
+                    <option
+                        value="{{ appointment_type }}"
+                        {% if current_type == appointment_type %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ appointment_type }}
+                    </option>
+                {% endfor %}
+
+                {% if current_type and current_type not in appointment_types %}
+                    <option value="{{ current_type }}" selected>
+                        {{ current_type }}
+                    </option>
+                {% endif %}
+            </select>
+        </div>
+
+        <!-- Appointment Status -->
+        <div class="form-group">
+            <label for="status">Appointment Status</label>
+
+            {% set current_status = appointment['status']|default('Scheduled', true) or 'Scheduled' %}
+
+            {% set appointment_statuses = [
+                'Scheduled',
+                'Confirmed',
+                'Completed',
+                'Cancelled'
+            ] %}
+
+            <select id="status" name="status">
+                {% for status_option in appointment_statuses %}
+                    <option
+                        value="{{ status_option }}"
+                        {% if current_status|lower == status_option|lower %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ status_option }}
+                    </option>
+                {% endfor %}
+
+                {% if current_status not in appointment_statuses %}
+                    <option value="{{ current_status }}" selected>
+                        {{ current_status }}
+                    </option>
+                {% endif %}
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions form-group-full">
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('appointments') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,235 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Appointments | Radha Care Hospital{% endblock %}
+{% block page_heading %}Appointment Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Appointment Management</h2>
+        <p>Book appointments and manage patient visits.</p>
+    </div>
+
+    <span class="record-count">
+        Total Appointments: {{ appointments|length }}
+    </span>
+</div>
+
+<!-- Book New Appointment -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Book New Appointment</h3>
+        <p>Enter the patient, doctor, date, and appointment type.</p>
+    </div>
+
+    <form
+        action="{{ url_for('appointments') }}"
+        method="POST"
+        class="form-grid"
+    >
+
+        <!-- Patient Name -->
+        <div class="form-group">
+            <label for="patient">Patient Name</label>
+<input
+    type="text"
+    id="patient"
+    name="patient"
+    placeholder="Enter patient name"
+    required
+>
+        </div>
+
+        <!-- Doctor -->
+        <div class="form-group">
+            <label for="doctor">Select Doctor *</label>
+
+            <select id="doctor" name="doctor" required>
+                <option value="">Select doctor</option>
+
+                {% for doctor in doctors %}
+                    {% if doctor['status']|default('Active') == 'Active' %}
+                    <option value="{{ doctor['name'] }}">
+                        {{ doctor['name'] }} — {{ doctor['specialization'] }}
+                    </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Appointment Date -->
+        <div class="form-group">
+            <label for="date">Appointment Date *</label>
+
+            <input
+                type="date"
+                id="date"
+                name="date"
+                min="{{ today|default('') }}"
+                required
+            >
+        </div>
+
+        <!-- Appointment Time -->
+        <div class="form-group">
+            <label for="time">Appointment Time *</label>
+
+            <input
+                type="time"
+                id="time"
+                name="time"
+                required
+            >
+        </div>
+
+        <!-- Appointment Type -->
+        <div class="form-group">
+            <label for="type">Appointment Type *</label>
+
+            <select id="type" name="type" required>
+                <option value="">Select type</option>
+                <option value="General Consultation">General Consultation</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Specialist Consultation">Specialist Consultation</option>
+                <option value="Routine Checkup">Routine Checkup</option>
+            </select>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="form-actions form-group-full">
+            <button type="submit" class="btn btn-primary">
+                + Book Appointment
+            </button>
+
+            <button type="reset" class="btn btn-secondary">
+                Clear Form
+            </button>
+        </div>
+
+    </form>
+</div>
+
+
+<!-- Search Appointments -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Search Appointments</h3>
+        <p>Search appointment records using available details.</p>
+    </div>
+
+    <form
+        action="{{ url_for('appointments') }}"
+        method="GET"
+        class="search-form"
+    >
+        <input
+            type="search"
+            name="search"
+            value="{{ search|default('') }}"
+            placeholder="Search patient, doctor, date, or status..."
+            aria-label="Search appointments"
+        >
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a
+            href="{{ url_for('appointments') }}"
+            class="btn btn-secondary"
+        >
+            Reset
+        </a>
+    </form>
+</div>
+
+
+<!-- Appointment Records -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Appointment Records</h3>
+        <p>View, edit, and delete existing appointments.</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for appointment in appointments %}
+
+                <tr>
+                    <td>{{ appointment['id'] }}</td>
+                    <td>{{ appointment['patient'] }}</td>
+                    <td>{{ appointment['doctor'] }}</td>
+                    <td>{{ appointment['date'] }}</td>
+                    <td>{{ appointment['time'] }}</td>
+                    <td>{{ appointment['type'] }}</td>
+
+                    <td>
+                        {% set appointment_status = appointment['status']|default('Scheduled') or 'Scheduled' %}
+
+                        <span class="status-badge status-{{ appointment_status|lower }}">
+                            {{ appointment_status }}
+                        </span>
+                    </td>
+
+                    <td class="action-buttons">
+
+                        <!-- Edit Appointment -->
+                        <a
+                            href="{{ url_for('edit_appointment', appointment_id=appointment['id']) }}"
+                            class="btn btn-small btn-edit"
+                        >
+                            Edit
+                        </a>
+
+                        <!-- Delete Appointment -->
+                        <form
+    action="{{ url_for('delete_appointment', appointment_id=appointment['id']) }}"
+    method="POST"
+    class="inline-form"
+    onsubmit="return confirm('Are you sure you want to permanently delete this appointment?');"
+>
+    <button type="submit" class="btn btn-small btn-danger">
+        Delete
+    </button>
+</form>
+
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No appointments found. Book your first appointment above.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+

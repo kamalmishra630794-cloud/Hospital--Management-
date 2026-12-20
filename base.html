@@ -1,0 +1,176 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Radha Care Hospital{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if session.get('user_id') %}
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">🏥</div>
+            <div class="brand-text">
+                <h2>Radha Care</h2>
+                <p>Hospital Management System</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-section-title">Main Menu</div>
+
+            <a href="{{ url_for('index') }}"
+               class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('patients') }}"
+               class="nav-link {% if request.endpoint == 'patients' %}active{% endif %}">
+                <span class="nav-icon">👥</span>
+                <span>Patients</span>
+            </a>
+
+            <a href="{{ url_for('doctors') }}"
+               class="nav-link {% if request.endpoint in ['doctors', 'edit_doctor'] %}active{% endif %}">
+                <span class="nav-icon">👨‍⚕️</span>
+                <span>Doctors</span>
+            </a>
+
+            <a href="{{ url_for('departments') }}"
+               class="nav-link {% if request.endpoint == 'departments' %}active{% endif %}">
+                <span class="nav-icon">🏥</span>
+                <span>Departments</span>
+            </a>
+
+            <a href="{{ url_for('appointments') }}"
+               class="nav-link {% if request.endpoint in ['appointments', 'add_appointment', 'edit_appointment'] %}active{% endif %}">
+                <span class="nav-icon">📅</span>
+                <span>Appointments</span>
+            </a>
+
+            <a href="{{ url_for('emergency') }}"
+               class="nav-link {% if request.endpoint == 'emergency' %}active{% endif %}">
+                <span class="nav-icon">🚑</span>
+                <span>Emergency</span>
+            </a>
+
+            <a href="{{ url_for('billing') }}"
+               class="nav-link {% if request.endpoint == 'billing' %}active{% endif %}">
+                <span class="nav-icon">💰</span>
+                <span>Billing</span>
+            </a>
+
+            <a href="{{ url_for('reports') }}"
+               class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+                <span class="nav-icon">📊</span>
+                <span>Reports</span>
+            </a>
+
+            {% if session.get('role') == 'admin' %}
+
+            <div class="nav-section-title account-title">Administration</div>
+
+            <a href="{{ url_for('activity_logs') }}"
+               class="nav-link {% if request.endpoint == 'activity_logs' %}active{% endif %}">
+                <span class="nav-icon">📋</span>
+                <span>Activity Logs</span>
+            </a>
+
+            <a href="{{ url_for('backup_database') }}"
+               class="nav-link {% if request.endpoint == 'backup_database' %}active{% endif %}">
+                <span class="nav-icon">💾</span>
+                <span>Database Backup</span>
+            </a>
+
+            {% endif %}
+
+            <div class="nav-section-title account-title">Account</div>
+
+            <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                <span class="nav-icon">🚪</span>
+                <span>Logout</span>
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-heading">
+                <h3>{% block page_heading %}Hospital Dashboard{% endblock %}</h3>
+                <p>Welcome to Radha Care Hospital Management System</p>
+            </div>
+
+            <div class="user-info">
+                <span class="user-icon">👤</span>
+                <div class="user-details">
+                    <strong>
+                        {% if session.get('role') == 'admin' %}
+                            Hospital Administrator
+                        {% else %}
+                            {{ session.get('full_name') or session.get('username', 'User') }}
+                        {% endif %}
+                    </strong>
+                    <span>{{ session.get('username', 'User') }}</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+        <footer class="footer">
+            <p>&copy; 2026 Radha Care Hospital. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+{% else %}
+
+    {% block public_content %}{% endblock %}
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
+```

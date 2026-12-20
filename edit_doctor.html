@@ -1,0 +1,115 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Edit Doctor | Radha Care Hospital{% endblock %}
+{% block page_heading %}Edit Doctor{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Edit Doctor Details</h2>
+        <p>Update the doctor's professional information.</p>
+    </div>
+    <a href="{{ url_for('doctors') }}" class="btn btn-secondary">
+        ← Back to Doctors
+    </a>
+</div>
+
+<div class="section-card">
+    <div class="section-header">
+        <h3>Doctor Information</h3>
+        <p>Update the fields below and save your changes.</p>
+    </div>
+
+    <form
+        action="{{ url_for('edit_doctor', doctor_id=doctor['id']) }}"
+        method="POST"
+        class="form-grid"
+    >
+
+        <div class="form-group">
+            <label for="name">Doctor Name *</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ doctor['name'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="specialization">Specialization *</label>
+            <input
+                type="text"
+                id="specialization"
+                name="specialization"
+                value="{{ doctor['specialization'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="chamber">Chamber / Room Number</label>
+            <input
+                type="text"
+                id="chamber"
+                name="chamber"
+                value="{{ doctor['chamber']|default('') or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="timing">Available Timing</label>
+            <input
+                type="text"
+                id="timing"
+                name="timing"
+                value="{{ doctor['timing']|default('') or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value="{{ doctor['phone']|default('') or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ doctor['email']|default('') or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status</label>
+            {% set current_status = doctor['status']|default('Active') or 'Active' %}
+            <select id="status" name="status">
+                <option value="Active" {% if current_status == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if current_status == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+
+        <div class="form-actions form-group-full">
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+            <a href="{{ url_for('doctors') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+```

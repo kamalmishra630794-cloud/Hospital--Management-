@@ -1,0 +1,133 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Edit Patient | Radha Care Hospital{% endblock %}
+{% block page_heading %}Edit Patient{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Edit Patient Details</h2>
+        <p>Update the patient's information carefully.</p>
+    </div>
+
+    <a href="{{ url_for('patients') }}" class="btn btn-secondary">
+        ← Back to Patients
+    </a>
+</div>
+
+<div class="section-card">
+    <div class="section-header">
+        <h3>Patient Information</h3>
+        <p>Fields marked with * are required.</p>
+    </div>
+
+    <form
+        action="{{ url_for('edit_patient', patient_id=patient['id']) }}"
+        method="POST"
+        class="form-grid"
+    >
+
+        <div class="form-group">
+            <label for="name">Patient Name *</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ patient['name'] or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="age">Age *</label>
+            <input
+                type="number"
+                id="age"
+                name="age"
+                min="0"
+                max="125"
+                value="{{ patient['age'] if patient['age'] is not none else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="gender">Gender *</label>
+            <select id="gender" name="gender" required>
+                <option value="">Select gender</option>
+
+                <option value="Male"
+                    {% if patient['gender'] == 'Male' %}selected{% endif %}>
+                    Male
+                </option>
+
+                <option value="Female"
+                    {% if patient['gender'] == 'Female' %}selected{% endif %}>
+                    Female
+                </option>
+
+                <option value="Other"
+                    {% if patient['gender'] == 'Other' %}selected{% endif %}>
+                    Other
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value="{{ patient['phone'] or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ patient['email'] or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="address">Address</label>
+            <input
+                type="text"
+                id="address"
+                name="address"
+                value="{{ patient['address'] or '' }}"
+            >
+        </div>
+
+        <div class="form-group form-group-full">
+            <label for="medical_history">Medical History</label>
+            <textarea
+                id="medical_history"
+                name="medical_history"
+                rows="4"
+                placeholder="Enter relevant medical history"
+            >{{ patient['medical_history'] or '' }}</textarea>
+        </div>
+
+        <div class="form-actions form-group-full">
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('patients') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+```

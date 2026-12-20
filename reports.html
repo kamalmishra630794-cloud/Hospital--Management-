@@ -1,0 +1,351 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}
+    {% if logs is defined %}Activity Logs{% else %}Reports{% endif %}
+{% endblock %}
+
+{% block page_heading %}
+    {% if logs is defined %}Activity Logs{% else %}Hospital Reports{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if logs is defined %}
+
+<!-- ACTIVITY LOGS SECTION -->
+<div class="card">
+    <div class="page-actions">
+        <div>
+            <h2>Activity Logs</h2>
+            <p>Review recorded activities in the hospital management system.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('activity_logs') }}" class="search-form">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search activity, user or module..."
+            value="{{ search|default('') }}"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{{ url_for('activity_logs') }}" class="btn btn-light">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Module</th>
+                    <th>Record ID</th>
+                    <th>Details</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.id }}</td>
+                    <td>{{ log.username|default('-', true) }}</td>
+                    <td>{{ log.action|default('-', true) }}</td>
+                    <td>{{ log.module|default('-', true) }}</td>
+                    <td>{{ log.record_id|default('-', true) }}</td>
+                    <td>{{ log.details|default('-', true) }}</td>
+                    <td>{{ log.created_at|default('-', true) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No activity logs found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<!-- HOSPITAL REPORTS SECTION -->
+<div class="page-actions">
+    <div>
+        <h2>Hospital Reports</h2>
+        <p>Overview of hospital activity and billing.</p>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        Print Report
+    </button>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Patients</p>
+            <h3>{{ patient_count|default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Doctors</p>
+            <h3>{{ doctor_count|default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Appointments</p>
+            <h3>{{ appointment_count|default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Bills</p>
+            <h3>{{ bill_count|default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Emergency Cases</p>
+            <h3>{{ emergency_count|default(0) }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- BILLING SUMMARY -->
+<div class="card">
+    <h3>Billing Summary</h3>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Total Amount</p>
+                <h3>₹{{ "%.2f"|format(total_amount|default(0)|float) }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Amount Received</p>
+                <h3>₹{{ "%.2f"|format(total_paid|default(0)|float) }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-info">
+                <p>Pending Amount</p>
+                <h3>₹{{ "%.2f"|format(pending_amount|default(0)|float) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- APPOINTMENT SUMMARY -->
+<div class="card">
+    <h3>Appointment Summary</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Total Appointments</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in appointment_summary|default([]) %}
+                <tr>
+                    <td>{{ item.status|default('Unknown', true) }}</td>
+                    <td>{{ item.total|default(item.count|default(0)) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">
+                        No appointment summary available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- EMERGENCY SUMMARY -->
+<div class="card">
+    <h3>Emergency Summary</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Total Cases</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in emergency_summary|default([]) %}
+                <tr>
+                    <td>{{ item.status|default('Unknown', true) }}</td>
+                    <td>{{ item.total|default(item.count|default(0)) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">
+                        No emergency cases have been recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DEPARTMENT SUMMARY -->
+<div class="card">
+    <h3>Department Summary</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Total Doctors</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in department_summary|default([]) %}
+                <tr>
+                    <td>{{ item.department_name|default(item.name|default('-', true), true) }}</td>
+                    <td>{{ item.status|default('-', true) }}</td>
+                    <td>{{ item.total_doctors|default(item.doctor_count|default(0)) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center">
+                        No department summary available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- RECENT APPOINTMENTS -->
+<div class="card">
+    <h3>Recent Appointments</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_appointments|default([]) %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.patient }}</td>
+                    <td>{{ item.doctor }}</td>
+                    <td>{{ item.date }}</td>
+                    <td>{{ item.time }}</td>
+                    <td>{{ item.status }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No recent appointments available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- RECENT BILLS -->
+<div class="card">
+    <h3>Recent Bills</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Patient</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Paid</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_bills|default([]) %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.patient }}</td>
+                    <td>{{ item.description|default('-', true) }}</td>
+                    <td>₹{{ "%.2f"|format(item.amount|default(0)|float) }}</td>
+                    <td>₹{{ "%.2f"|format(item.paid|default(item.paid_amount|default(0))|float) }}</td>
+                    <td>{{ item.status|default('-', true) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No recent bills available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MONTHLY BILLING -->
+<div class="card">
+    <h3>Monthly Billing</h3>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in monthly_billing|default([]) %}
+                <tr>
+                    <td>{{ item.month|default('-', true) }}</td>
+                    <td>₹{{ "%.2f"|format(item.total_amount|default(item.total|default(item.amount|default(0)))|float) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center">
+                        No monthly billing data available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+```

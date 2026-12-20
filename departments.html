@@ -1,0 +1,151 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Departments | Radha Care Hospital{% endblock %}
+{% block page_heading %}Department Management{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Hospital Departments</h2>
+        <p>Manage hospital departments and their descriptions.</p>
+    </div>
+    <span class="record-count">
+        Total Departments: {{ departments|length }}
+    </span>
+</div>
+
+<!-- Add Department -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Add New Department</h3>
+        <p>Enter the department details below.</p>
+    </div>
+
+    <form action="{{ url_for('departments') }}" method="POST" class="form-grid">
+
+        <div class="form-group">
+            <label for="name">Department Name *</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="e.g. Cardiology"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="Active" selected>Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+
+        <div class="form-group form-group-full">
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="3"
+                placeholder="Enter department description"
+            ></textarea>
+        </div>
+
+        <div class="form-actions form-group-full">
+            <button type="submit" class="btn btn-primary">
+                + Add Department
+            </button>
+            <button type="reset" class="btn btn-secondary">
+                Clear Form
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- Search Departments -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Search Departments</h3>
+        <p>Find a department by name.</p>
+    </div>
+
+    <form action="{{ url_for('departments') }}" method="GET" class="search-form">
+        <input
+            type="search"
+            name="search"
+            value="{{ search|default('') }}"
+            placeholder="Search department..."
+            aria-label="Search departments"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{{ url_for('departments') }}" class="btn btn-secondary">Reset</a>
+    </form>
+</div>
+
+<!-- Department Records -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Department Records</h3>
+        <p>View and manage registered departments.</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Department Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for department in departments %}
+                <tr>
+                    <td>{{ department['id'] }}</td>
+                    <td>{{ department['name'] }}</td>
+                    <td>{{ department['description']|default('—') or '—' }}</td>
+                    <td>
+                        {% set department_status = department['status']|default('Active') or 'Active' %}
+                        <span class="status-badge status-{{ department_status|lower }}">
+                            {{ department_status }}
+                        </span>
+                    </td>
+                    <td class="action-buttons">
+                        <a
+                            href="{{ url_for('edit_department', department_id=department['id']) }}"
+                            class="btn btn-small btn-edit"
+                        >Edit</a>
+
+                        <form
+                            action="{{ url_for('delete_department', department_id=department['id']) }}"
+                            method="POST"
+                            class="inline-form"
+                            onsubmit="return confirm('Are you sure you want to delete this department?');"
+                        >
+                            <button type="submit" class="btn btn-small btn-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No departments found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+```

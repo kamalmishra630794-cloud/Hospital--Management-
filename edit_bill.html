@@ -1,0 +1,401 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Edit Bill | Radha Care Hospital{% endblock %}
+{% block page_heading %}Edit Bill{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <div>
+        <h2>Edit Billing Details</h2>
+        <p>Update patient details, bill items and payment information.</p>
+    </div>
+
+    <a href="{{ url_for('billing') }}" class="btn btn-secondary">
+        ← Back to Billing
+    </a>
+</div>
+
+<div class="section-card">
+
+    <div class="section-header">
+        <h3>Bill Information</h3>
+        <p>Bill Number: {{ bill['bill_number'] or bill['id'] }}</p>
+    </div>
+
+    <form
+        action="{{ url_for('edit_bill', bill_id=bill['id']) }}"
+        method="POST"
+        id="editBillForm"
+    >
+
+        <div class="form-grid">
+
+            <!-- Patient -->
+            <div class="form-group">
+                <label for="patient">Patient Name *</label>
+
+                <input
+                    type="text"
+                    id="patient"
+                    name="patient"
+                    list="patientList"
+                    value="{{ bill['patient'] or '' }}"
+                    placeholder="Enter or select patient name"
+                    required
+                >
+
+                <datalist id="patientList">
+                    {% for patient in patients %}
+                    <option value="{{ patient['name'] }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <!-- Bill Date -->
+            <div class="form-group">
+                <label for="date">Bill Date *</label>
+
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ bill['date'] or '' }}"
+                    required
+                >
+            </div>
+
+            <!-- Doctor -->
+            <div class="form-group">
+                <label for="doctor">Doctor</label>
+
+                <select id="doctor" name="doctor">
+                    <option value="">Select Doctor</option>
+
+                    {% for doctor in doctors %}
+                    <option
+                        value="{{ doctor['name'] }}"
+                        {% if bill['doctor'] == doctor['name'] %}selected{% endif %}
+                    >
+                        {{ doctor['name'] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label for="payment_method">Payment Method</label>
+
+                {% set current_method = bill['payment_method'] or 'Cash' %}
+
+                <select id="payment_method" name="payment_method">
+                    <option value="Cash" {% if current_method == 'Cash' %}selected{% endif %}>Cash</option>
+                    <option value="UPI" {% if current_method == 'UPI' %}selected{% endif %}>UPI</option>
+                    <option value="Card" {% if current_method == 'Card' %}selected{% endif %}>Card</option>
+                    <option value="Net Banking" {% if current_method == 'Net Banking' %}selected{% endif %}>Net Banking</option>
+                    <option value="Other" {% if current_method == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Bill Items -->
+        <div class="section-header">
+            <h3>Bill Items</h3>
+            <p>Add or edit consultation fees, medicines, tests and other charges.</p>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table class="data-table" id="billItemsTable">
+                <thead>
+                    <tr>
+                        <th>Item Description *</th>
+                        <th>Amount (₹) *</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="billItemsBody">
+
+                    {% if items %}
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <input
+                                    type="text"
+                                    name="item_description[]"
+                                    value="{{ item['description'] }}"
+                                    placeholder="e.g. Consultation, Medicine, Test"
+                                    required
+                                >
+                            </td>
+
+                            <td>
+                                <input
+                                    type="number"
+                                    name="item_amount[]"
+                                    class="item-amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="{{ item['amount'] }}"
+                                    required
+                                >
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    onclick="removeBillItem(this)"
+                                >
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td>
+                                <input
+                                    type="text"
+                                    name="item_description[]"
+                                    value="{{ bill['description'] or 'Hospital Charges' }}"
+                                    placeholder="Enter description"
+                                    required
+                                >
+                            </td>
+
+                            <td>
+                                <input
+                                    type="number"
+                                    name="item_amount[]"
+                                    class="item-amount"
+                                    min="0.01"
+                                    step="0.01"
+                                    value="{{ bill['amount'] or bill['total'] or 0 }}"
+                                    required
+                                >
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    onclick="removeBillItem(this)"
+                                >
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin:15px 0;">
+            <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="addBillItem()"
+            >
+                + Add Item
+            </button>
+        </div>
+
+        <hr>
+
+        <!-- Payment Details -->
+        <div class="section-header">
+            <h3>Payment Details</h3>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="amount">Total Amount (₹)</label>
+
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    value="{{ bill['total'] if bill['total'] is not none else bill['amount'] }}"
+                    readonly
+                >
+                <small>Total is calculated from the bill items.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="paid">Paid Amount (₹) *</label>
+
+                <input
+                    type="number"
+                    id="paid"
+                    name="paid"
+                    min="0"
+                    step="0.01"
+                    value="{{ bill['paid'] if bill['paid'] is not none else bill['paid_amount']|default(0) }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="balance">Balance Amount (₹)</label>
+
+                <input
+                    type="number"
+                    id="balance"
+                    value="0"
+                    readonly
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="status">Payment Status</label>
+
+                {% set current_status = bill['status'] or 'Pending' %}
+
+                <select id="status" name="status">
+                    <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Partial" {% if current_status == 'Partial' %}selected{% endif %}>Partial</option>
+                    <option value="Paid" {% if current_status == 'Paid' %}selected{% endif %}>Paid</option>
+                    <option value="Cancelled" {% if current_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+
+            <div class="form-group form-group-full">
+                <label for="description">Bill Description</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Additional notes or details"
+                >{{ bill['description'] or '' }}</textarea>
+            </div>
+
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions" style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('billing') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function addBillItem() {
+    const tbody = document.getElementById("billItemsBody");
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>
+            <input
+                type="text"
+                name="item_description[]"
+                placeholder="Enter item description"
+                required
+            >
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="item_amount[]"
+                class="item-amount"
+                min="0.01"
+                step="0.01"
+                value="0"
+                required
+            >
+        </td>
+
+        <td>
+            <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="removeBillItem(this)"
+            >
+                Remove
+            </button>
+        </td>
+    `;
+
+    tbody.appendChild(row);
+    updateBillTotal();
+}
+
+function removeBillItem(button) {
+    const tbody = document.getElementById("billItemsBody");
+
+    if (tbody.rows.length <= 1) {
+        alert("At least one bill item is required.");
+        return;
+    }
+
+    button.closest("tr").remove();
+    updateBillTotal();
+}
+
+function updateBillTotal() {
+    let total = 0;
+
+    document.querySelectorAll(".item-amount").forEach(function(input) {
+        const amount = parseFloat(input.value);
+        if (Number.isFinite(amount) && amount > 0) {
+            total += amount;
+        }
+    });
+
+    document.getElementById("amount").value = total.toFixed(2);
+    updateBalance();
+}
+
+function updateBalance() {
+    const total = parseFloat(document.getElementById("amount").value) || 0;
+    const paid = parseFloat(document.getElementById("paid").value) || 0;
+
+    document.getElementById("balance").value =
+        Math.max(0, total - paid).toFixed(2);
+}
+
+document.getElementById("billItemsBody").addEventListener("input", function(event) {
+    if (event.target.classList.contains("item-amount")) {
+        updateBillTotal();
+    }
+});
+
+document.getElementById("paid").addEventListener("input", updateBalance);
+
+document.getElementById("editBillForm").addEventListener("submit", function(event) {
+    const total = parseFloat(document.getElementById("amount").value) || 0;
+    const paid = parseFloat(document.getElementById("paid").value) || 0;
+
+    if (total <= 0) {
+        event.preventDefault();
+        alert("Bill total must be greater than zero.");
+        return;
+    }
+
+    if (paid < 0 || paid > total) {
+        event.preventDefault();
+        alert("Paid amount must be between ₹0 and the total bill amount.");
+    }
+});
+
+updateBillTotal();
+</script>
+
+{% endblock %}
+```

@@ -1,0 +1,291 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Print Bill | Radha Care Hospital{% endblock %}
+{% block page_heading %}Print Patient Bill{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bill-paper {
+        max-width: 850px;
+        margin: 20px auto;
+        padding: 35px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+    }
+
+    .bill-header {
+        text-align: center;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #263b63;
+    }
+
+    .bill-header h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .bill-header p {
+        margin: 5px 0;
+        color: #555;
+    }
+
+    .bill-title {
+        margin: 25px 0;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    .bill-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .bill-detail {
+        padding: 10px;
+        background: #f7f9fc;
+        border-radius: 5px;
+    }
+
+    .bill-detail strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+        font-size: 13px;
+    }
+
+    .bill-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .bill-table th,
+    .bill-table td {
+        padding: 13px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .bill-table th {
+        background: #f0f3f8;
+    }
+
+    .bill-total {
+        margin-top: 25px;
+        margin-left: auto;
+        max-width: 350px;
+    }
+
+    .bill-total-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .bill-total-row.grand-total {
+        font-size: 20px;
+        font-weight: bold;
+        border-bottom: 2px solid #263b63;
+    }
+
+    .bill-footer {
+        margin-top: 45px;
+        display: flex;
+        justify-content: space-between;
+        gap: 30px;
+    }
+
+    .signature-box {
+        width: 220px;
+        padding-top: 35px;
+        text-align: center;
+        border-bottom: 1px solid #555;
+    }
+
+    .bill-note {
+        margin-top: 35px;
+        text-align: center;
+        color: #666;
+    }
+
+    .bill-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin: 20px auto;
+    }
+
+    @media print {
+        body {
+            background: #fff !important;
+        }
+
+        .sidebar,
+        .topbar,
+        .footer,
+        .bill-actions,
+        .flash-container {
+            display: none !important;
+        }
+
+        .app-container,
+        .main-content,
+        .page-content {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            box-shadow: none !important;
+        }
+
+        .bill-paper {
+            max-width: none;
+            margin: 0;
+            padding: 15px;
+            border: none;
+            border-radius: 0;
+        }
+
+        .bill-detail {
+            background: #fff;
+        }
+
+        .bill-table th {
+            background: #eee !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .bill-paper {
+            padding: 15px;
+        }
+
+        .bill-details {
+            grid-template-columns: 1fr;
+        }
+
+        .bill-footer {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="bill-actions">
+    <button type="button" class="btn btn-primary" onclick="window.print()">
+        Print Bill
+    </button>
+
+    <a href="{{ url_for('billing') }}" class="btn btn-secondary">
+        Back to Billing
+    </a>
+</div>
+
+<div class="bill-paper">
+
+    <div class="bill-header">
+        <h1>Radha Care Hospital</h1>
+        <p>Hospital Management System</p>
+        <p>Patient Billing Receipt</p>
+    </div>
+
+    <div class="bill-title">BILL RECEIPT</div>
+
+    <div class="bill-details">
+        <div class="bill-detail">
+            <strong>Bill Number</strong>
+            <span>RCB-{{ bill['id'] }}</span>
+        </div>
+
+        <div class="bill-detail">
+            <strong>Bill Date</strong>
+            <span>{{ bill['created_at']|default('—') or '—' }}</span>
+        </div>
+
+        <div class="bill-detail">
+            <strong>Patient Name</strong>
+            <span>{{ bill['patient'] }}</span>
+        </div>
+
+        <div class="bill-detail">
+            <strong>Payment Status</strong>
+            <span>{{ bill['status']|default('Pending') or 'Pending' }}</span>
+        </div>
+    </div>
+
+    <table class="bill-table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>{{ bill['description']|default('Hospital Services') or 'Hospital Services' }}</td>
+                <td>₹{{ "%.2f"|format(bill['amount']|default(0)|float) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% set total = bill['amount']|default(0)|float %}
+    {% set paid = bill['paid_amount']|default(0)|float %}
+    {% set balance = total - paid %}
+
+    <div class="bill-total">
+        <div class="bill-total-row">
+            <span>Total Amount</span>
+            <span>₹{{ "%.2f"|format(total) }}</span>
+        </div>
+
+        <div class="bill-total-row">
+            <span>Amount Paid</span>
+            <span>₹{{ "%.2f"|format(paid) }}</span>
+        </div>
+
+        <div class="bill-total-row">
+            <span>Balance Due</span>
+            <span>₹{{ "%.2f"|format(balance) }}</span>
+        </div>
+
+        <div class="bill-total-row grand-total">
+            <span>Total Payable</span>
+            <span>₹{{ "%.2f"|format(total) }}</span>
+        </div>
+    </div>
+
+    <div class="bill-footer">
+        <div>
+            <p><strong>Payment Method:</strong></p>
+            <p>{{ bill['payment_method']|default('—') or '—' }}</p>
+        </div>
+
+        <div class="signature-box">
+            Authorized Signature
+        </div>
+    </div>
+
+    <div class="bill-note">
+        <p>Thank you for choosing Radha Care Hospital.</p>
+        <p>Please keep this receipt for your records.</p>
+    </div>
+
+</div>
+
+{% endblock %}
+```

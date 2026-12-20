@@ -1,0 +1,231 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Radha Care Hospital{% endblock %}
+
+{% block page_heading %}Hospital Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h2>Welcome to Radha Care Hospital</h2>
+        <p>Manage hospital operations from one place.</p>
+    </div>
+    <div class="dashboard-date">
+        <span>Hospital Management System</span>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="stats-grid">
+
+    <div class="stat-card stat-patients">
+        <div class="stat-icon">P</div>
+        <div class="stat-info">
+            <p>Total Patients</p>
+            <h2>{{ patient_count|default(0) }}</h2>
+            <a href="{{ url_for('patients') }}">View Patients →</a>
+        </div>
+    </div>
+
+    <div class="stat-card stat-doctors">
+        <div class="stat-icon">D</div>
+        <div class="stat-info">
+            <p>Total Doctors</p>
+            <h2>{{ doctor_count|default(0) }}</h2>
+            <a href="{{ url_for('doctors') }}">View Doctors →</a>
+        </div>
+    </div>
+
+    <div class="stat-card stat-appointments">
+        <div class="stat-icon">A</div>
+        <div class="stat-info">
+            <p>Total Appointments</p>
+            <h2>{{ appointment_count|default(0) }}</h2>
+            <a href="{{ url_for('appointments') }}">View Appointments →</a>
+        </div>
+    </div>
+
+    <div class="stat-card stat-billing">
+        <div class="stat-icon">₹</div>
+        <div class="stat-info">
+            <p>Total Bills</p>
+            <h2>{{ bill_count|default(0) }}</h2>
+            <a href="{{ url_for('billing') }}">View Billing →</a>
+        </div>
+    </div>
+
+    <div class="stat-card stat-emergency">
+        <div class="stat-icon">!</div>
+        <div class="stat-info">
+            <p>Emergency Records</p>
+            <h2>{{ emergency_count|default(0) }}</h2>
+            <a href="{{ url_for('emergency') }}">View Emergency →</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Quick Actions -->
+<div class="section-card">
+    <div class="section-header">
+        <h3>Quick Actions</h3>
+        <p>Quickly access frequently used hospital modules.</p>
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('patients') }}" class="quick-action">
+            <span class="quick-action-icon">+</span>
+            <span>
+                <strong>Patients</strong>
+                <small>Add or manage patients</small>
+            </span>
+        </a>
+
+        <a href="{{ url_for('doctors') }}" class="quick-action">
+            <span class="quick-action-icon">+</span>
+            <span>
+                <strong>Doctors</strong>
+                <small>Manage doctor details</small>
+            </span>
+        </a>
+
+        <a href="{{ url_for('appointments') }}" class="quick-action">
+            <span class="quick-action-icon">+</span>
+            <span>
+                <strong>Appointments</strong>
+                <small>Book an appointment</small>
+            </span>
+        </a>
+
+        <a href="{{ url_for('billing') }}" class="quick-action">
+            <span class="quick-action-icon">₹</span>
+            <span>
+                <strong>Billing</strong>
+                <small>Create and manage bills</small>
+            </span>
+        </a>
+
+        <a href="{{ url_for('emergency') }}" class="quick-action">
+            <span class="quick-action-icon">!</span>
+            <span>
+                <strong>Emergency</strong>
+                <small>Manage emergency records</small>
+            </span>
+        </a>
+
+        <a href="{{ url_for('reports') }}" class="quick-action">
+            <span class="quick-action-icon">R</span>
+            <span>
+                <strong>Reports</strong>
+                <small>View hospital reports</small>
+            </span>
+        </a>
+
+    </div>
+</div>
+
+<!-- Recent Appointments -->
+<div class="section-card">
+    <div class="section-header section-header-flex">
+        <div>
+            <h3>Recent Appointments</h3>
+            <p>Latest appointment records.</p>
+        </div>
+        <a href="{{ url_for('appointments') }}" class="btn btn-secondary">
+            View All
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for appointment in recent_appointments|default([]) %}
+                <tr>
+                    <td>{{ appointment['id'] }}</td>
+                    <td>{{ appointment['patient'] }}</td>
+                    <td>{{ appointment['doctor'] }}</td>
+                    <td>{{ appointment['date'] }}</td>
+                    <td>{{ appointment['time'] }}</td>
+                    <td>
+                        <span class="status-badge status-{{ appointment['status']|default('Scheduled')|lower }}">
+                            {{ appointment['status']|default('Scheduled') }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No appointments found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Bills -->
+<div class="section-card">
+    <div class="section-header section-header-flex">
+        <div>
+            <h3>Recent Bills</h3>
+            <p>Latest billing records.</p>
+        </div>
+        <a href="{{ url_for('billing') }}" class="btn btn-secondary">
+            View All
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Patient</th>
+                    <th>Amount</th>
+                    <th>Payment Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bill in recent_bills|default([]) %}
+                <tr>
+                    <td>{{ bill['id'] }}</td>
+                    <td>{{ bill['patient'] }}</td>
+                    <td>₹{{ "%.2f"|format(bill['amount']|default(0)|float) }}</td>
+                    <td>
+                        <span class="status-badge status-{{ bill['status']|default('Pending')|lower }}">
+                            {{ bill['status']|default('Pending') }}
+                        </span>
+                    </td>
+                    <td>{{ bill['created_at']|default('—') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No billing records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+```
